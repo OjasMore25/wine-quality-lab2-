@@ -1,3 +1,4 @@
+import os
 import json
 import pandas as pd
 import joblib
@@ -12,15 +13,11 @@ url = "https://archive.ics.uci.edu/ml/machine-learning-databases/wine-quality/wi
 df = pd.read_csv(url, sep=";")
 
 # =========================
-# Dataset Information
+# Dataset Info
 # =========================
-num_samples = df.shape[0]
-num_features = df.shape[1] - 1
-missing_values = df.isnull().sum().sum()
-
-print(f"Number of samples: {num_samples}")
-print(f"Number of features: {num_features}")
-print(f"Missing values: {missing_values}")
+print(f"Number of samples: {df.shape[0]}")
+print(f"Number of features: {df.shape[1] - 1}")
+print(f"Missing values: {df.isnull().sum().sum()}")
 
 # =========================
 # Train-Test Split
@@ -33,12 +30,10 @@ X_train, X_test, y_train, y_test = train_test_split(
 )
 
 # =========================
-# MODEL EXPERIMENT
-# (Modify for each experiment)
+# Model
 # =========================
 model_name = "Linear Regression"
 model = LinearRegression()
-
 model.fit(X_train, y_train)
 
 # =========================
@@ -48,22 +43,23 @@ preds = model.predict(X_test)
 mse = mean_squared_error(y_test, preds)
 r2 = r2_score(y_test, preds)
 
-# Print metrics (visible in CI logs)
 print(f"MSE: {mse}")
 print(f"R2 Score: {r2}")
 
 # =========================
-# Save Results
+# Create directories (CI FIX)
 # =========================
-metrics = {
-    "model": model_name,
-    "mse": mse,
-    "r2": r2,
-    "train_test_split": "80/20"
-}
+os.makedirs("results", exist_ok=True)
+os.makedirs("models", exist_ok=True)
 
+# =========================
+# Save outputs
+# =========================
 with open("results/metrics.json", "w") as f:
-    json.dump(metrics, f, indent=2)
+    json.dump({
+        "model": model_name,
+        "mse": mse,
+        "r2": r2
+    }, f, indent=2)
 
-# Save trained model
 joblib.dump(model, "models/wine_model.pkl")
